@@ -1,10 +1,12 @@
 """Grid test networks.
 
 Used by:
-- QDTA / tests / test_flow_assignment.py (4x4 grid with fixed OD pairs),
-- QDTA / tests / test_plotting.py,
-- Route_choice_TR / test_purc.py (grid_example, 8x8 grid),
-- QDTA / Tests / test_netw_loading.py (via QDTA_RC import).
+- QDTA / tests / test_flow_assignment.py (4x4 grid with fixed OD pairs).
+- QDTA / tests / test_plotting.py.
+- QDTA / tests / test_sue.py (6x6 grid).
+- Route_choice_TR / tests / test_purc.py, test_routes.py, visualize_flow.py.
+- QDTA_scenarios / tests / test_flow_router.py.
+- Other_TA_models / tests / test_unconstrained.py.
 """
 
 import random
@@ -28,35 +30,47 @@ def grid_network(
     ff_time_variation: float = 0.0
 ) -> Network:
     """
-    Create a NxM grid network.
-    
+    Create an NxM grid network.
+
     Network structure:
-    - N rows and M columns of nodes
-    - Each node (i,j) is numbered as i*M + j (row-major order)
-    - Horizontal links connect (i,j) -> (i,j+1)
-    - Vertical links connect (i,j) -> (i+1,j)
-    
-    Parameters:
-    - N: Number of rows
-    - M: Number of columns
-    - num_od_pairs: Number of OD pairs to generate (default: 1)
-    - demand_min: Minimum demand value for capped Gaussian distribution (default: None)
-    - demand_max: Maximum demand value for capped Gaussian distribution (default: None)
-    - demand_mean: Mean of Gaussian distribution for demand (default: None)
-    - demand_std: Standard deviation of Gaussian distribution for demand (default: None)
-    - ff_time_variation: if > 0, each free-flow time is drawn uniform in
-      [(1 - ff_time_variation)/50, 1/50] h, breaking the symmetry of the
-      uniform grid (used e.g. by the PURC tests of Route_choice_TR);
-      0 (default) keeps all free-flow times at 1/50 h.
-    
+    - N rows and M columns of nodes.
+    - Node (i,j) has the number i*M + j (row-major order).
+    - Horizontal links connect (i,j) and (i,j+1).
+    - Vertical links connect (i,j) and (i+1,j).
+    - All links are bidirectional (b = 0) and have length 1.0.
+    - The node positions for plots are (j, -i). Thus row 0 is at the top.
+
+    Args:
+        N: number of rows.
+        M: number of columns.
+        num_od_pairs: number of random OD pairs (default: 1). Used only if
+            demand_df is None.
+        demand_min: minimum demand of the capped Gaussian distribution
+            (default: None).
+        demand_max: maximum demand of the capped Gaussian distribution
+            (default: None).
+        demand_mean: mean of the Gaussian distribution of the demand
+            (default: None).
+        demand_std: standard deviation of the Gaussian distribution of the
+            demand (default: None).
+        demand_df: OD demand table with the columns [O, D, demand]. If
+            given, the function uses it and makes no random OD pairs.
+        capacity: capacity of each link [veh/h] (default: 1000).
+        ff_time_variation: if > 0, each free-flow time is a uniform random
+            value in [(1 - ff_time_variation)/50, 1/50] h. This breaks the
+            symmetry of the uniform grid (used e.g. by the PURC tests of
+            Route_choice_TR). If 0 (default), all free-flow times are
+            1/50 h.
+
     Returns:
-    - Network object with random demand between OD pairs
-    
-    Note:
-    - If demand_min, demand_max, demand_mean, demand_std are all provided,
-      demand values are drawn from a Gaussian distribution N(demand_mean, demand_std)
-      and capped to [demand_min, demand_max].
-    - If not provided, a fixed demand of 1000 is used for all OD pairs.
+        QDTA Network object with the demand of the OD pairs.
+
+    Random OD pairs (if demand_df is None):
+    - The function selects two different random nodes per OD pair.
+    - If demand_min, demand_max, demand_mean and demand_std are all
+      given, each demand is a value of the Gaussian distribution
+      N(demand_mean, demand_std), capped to [demand_min, demand_max].
+    - Else, each OD pair has a fixed demand of 1000.
     """
     links = []
     

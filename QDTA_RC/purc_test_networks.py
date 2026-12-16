@@ -1,11 +1,12 @@
 """Test network for the PURC (Perturbed Utility Route Choice) tests.
 
 Used by:
-- Route_choice_TR / test_purc.py.
+- Route_choice_TR / tests / test_purc.py.
 
-The toy network of Fig. 1 / Section 3.1 of Fosgerau, Paulsen &
-Rasmussen (2022), built directly as a QDTA-style network_df and
-enhanced in place with exogenous link utilities.
+The module builds the toy network of Fig. 1 / Section 3.1 of Fosgerau,
+Paulsen & Rasmussen (2022) as a QDTA network. It then writes the
+exogenous link utilities in place, in the 'utilities' column of
+network_df.
 """
 
 import numpy as np
@@ -19,7 +20,7 @@ ORIGIN, MIDDLE, DESTINATION = 0, 1, 2
 
 def toy_network(u: dict[int, float] | None = None,
                 l: dict[int, float] | None = None) -> Network:
-    """The toy network of Fig. 1 / Section 3.1 as a QDTA network.
+    """Return the toy network of Fig. 1 / Section 3.1 as a QDTA network.
 
     Links (1-based link number: a_node, b_node, length, utility rate):
         1: O -> D, l=2, u=-1      (direct route)
@@ -28,7 +29,9 @@ def toy_network(u: dict[int, float] | None = None,
         4: M -> D, l=1, u=-1
         5: M -> O, l=1, u=-1      (opposite of link 2; allows loops)
         6: O -> D, l=2, u=-2      (direct, twice as costly)
-    Keys are 1-based link numbers as in the paper.
+    The keys of u and l are the 1-based link numbers of the paper. The
+    QDTA link_ids are 0-based: link_id = link number - 1. Arguments u and l
+    replace the defaults above for the given keys.
     """
     default_u = {1: -1.0, 2: -1.0, 3: -1.0, 4: -1.0, 5: -1.0, 6: -2.0}
     default_l = {1: 2.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 2.0}
@@ -53,8 +56,9 @@ def toy_network(u: dict[int, float] | None = None,
     net = Network(spec)
 
     # exogenous link utilities: the paper's rates u_e = rate_e * l_e,
-    # set in the 'utilities' column read by route_choice
-    # (same as route_choice.common.set_utility_rates, without the import)
+    # set as the 'utilities' column read by route_choice
+    # (same as route_choice.purc.helper.set_utility_rates, without the import)
     rates = np.array([u[1], u[2], u[3], u[4], u[5], u[6]])
-    net.network_df["utilities"] = rates * net.network_df["length"].astype(float).to_numpy()
+    lengths = np.array([attrs["length"] for _, _, attrs in net.link_edges], dtype=float)
+    net.network_df["utilities"] = rates * lengths
     return net

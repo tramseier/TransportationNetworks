@@ -1,11 +1,11 @@
-"""QDTA_RC: test network and demand definitions shared by the QDTA and
-Route_choice_TR repositories.
+"""QDTA_RC: shared test networks and demands of the linked QDTA repos.
 
-All networks used by the test scripts of the QDTA and route_choice
-repos are defined here, so that no network definition is duplicated
-across the two code repos. The test scripts import their networks from
-this package; each module documents for which tests its networks are
-used.
+This package defines the test networks of QDTA, Route_choice_TR,
+QDTA_scenarios and Other_TA_models. Thus no repo has a copy of a network
+definition. The test scripts import their networks from this package.
+Each module lists the tests that use its networks.
+
+All networks are QDTA `Network` objects (QDTA.network).
 """
 
 from QDTA_RC.netw_loading_test_networks import (

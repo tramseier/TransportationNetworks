@@ -1,13 +1,16 @@
 """Test networks for the QDTA network loading tests.
 
 Used by:
-- QDTA / Tests / test_netw_loading.py (all networks below),
-- QDTA / Tests / test_travel_times.py (single_path_corridor_network),
+- QDTA / tests / test_netw_loading.py (all networks below).
+- QDTA / tests / test_node_model.py (example_1_network).
+- QDTA / tests / test_travel_times.py (single_path_corridor_network).
 - QDTA / tests / test_plotting.py (bidirectional_corridor_network,
   single_path_corridor_network).
+- Other_TA_models / tests / test_unconstrained.py
+  (single_path_corridor_network).
 
-Each network is documented with its structure and the analytical
-solution it allows to check (flow acceptance factors alpha).
+The docstring of each network gives its structure. The tests compare the
+loading with the analytical solution (flow acceptance factors alpha).
 """
 
 import pandas as pd
@@ -17,8 +20,8 @@ from QDTA.network import Network
 
 def example_1_network() -> Network:
     """
-    Create the network from Example 1 in the paper (Fig. 6).
-    
+    Create the network of Example 1 of the paper (Fig. 6).
+
     Network structure:
     A --1--> B --2--> C --3--> A'
               |
@@ -83,16 +86,16 @@ def example_1_network() -> Network:
 
 def simple_merge_network() -> Network:
     """
-    Create a simple merge network for testing.
-    
+    Create a simple merge network for the tests.
+
     Network structure:
     A --1--> C --3--> D
     B --2--> 
     
     Paths:
-    - A->C->D with demand 500
-    - B->C->D with demand 500
-    
+    - A->C->D with demand 500.
+    - B->C->D with demand 500.
+
     Link 3 has capacity 500 (bottleneck).
     """
     # Integer node mapping: A: 0, B: 1, C: 2, D: 3
@@ -115,10 +118,10 @@ def simple_merge_network() -> Network:
 def single_path_network() -> Network:
     """
     Create a simple single path network with a bottleneck.
-    
+
     Network: A --1--> B --2--> C
-    Path: A->B->C with demand 3000
-    Link 2 has capacity 2000.
+    Path: A->B->C with demand 3000.
+    Link 2 has capacity 2000 (bottleneck).
     """
     # Integer node mapping: A: 0, B: 1, C: 2
     network_df = pd.DataFrame([
@@ -137,7 +140,11 @@ def single_path_network() -> Network:
 
 def single_path_corridor_network() -> Network:
     """
-    Create a simple single path network corridor with multiple bottlenecks.
+    Create a single path corridor with two bottlenecks.
+
+    Network: A -> B -> C -> D -> E (nodes 0..4, unidirectional links).
+    Capacities: 5400, 5400, 3600, 1800 veh/h.
+    Demand: A -> E, 4000 veh/h.
     """
     # Integer node mapping: A: 0, B: 1, C: 2, D: 3, E: 4
     network_df = pd.DataFrame([
@@ -167,7 +174,11 @@ def single_path_corridor_network() -> Network:
 
 def bidirectional_corridor_network() -> Network:
     """
-    Create a simple bidirectional corridor network with multiple bottlenecks.
+    Create a bidirectional corridor with a bottleneck at the end.
+
+    Network: A - B - C - D - E (nodes 0..4, bidirectional links).
+    Capacities: 2000, 2000, 2000, 1000 veh/h in each direction.
+    Demands: A -> D 500, A -> E 1500, E -> A 500 veh/h.
     """
     # Integer node mapping: A: 0, B: 1, C: 2, D: 3, E: 4
     network_df = pd.DataFrame([

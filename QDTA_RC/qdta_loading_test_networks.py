@@ -1,13 +1,17 @@
 """Test network for the QDTA + route choice integration test.
 
-Used by:
-- Route_choice_TR / test_qdta_loading.py.
+Used by: no test at present. Route_choice_TR / test_qdta_loading.py used
+it, but that test no longer exists.
 
-Two parallel routes R -> {B, C} -> D -> S (integer node ids 0..4, as
-QDTA requires): the routes split at the ORIGIN, so a queue on the
-bottleneck link 2 (R -> C) increases the travel time of route 2 only
-and the re-assignment on the current times shifts flow to route 1.
-Route 1: links 1, 3, 5; route 2: links 2, 4, 5.
+The network has two parallel routes R -> {B, C} -> D -> S (integer node
+ids 0..4, as QDTA requires). The routes split at the ORIGIN. Thus a queue
+on the bottleneck link 2 (R -> C) increases only the travel time of
+route 2. The re-assignment on the current times then moves flow to
+route 1.
+
+Route 1: links 1, 3, 5. Route 2: links 2, 4, 5. These numbers are the
+row labels of the link table (edge_id). The QDTA link_ids are 0-based:
+link_id = link number - 1.
 """
 
 import pandas as pd
@@ -26,10 +30,12 @@ NODE_POS = {R: (0, 0), B: (1, 1), C: (1, -1), D: (2, 0), S: (3, 0)}
 
 
 def two_parallel_routes_network() -> Network:
-    """The two-route toy network as a QDTA network: two parallel routes
-    R -> {B, C} -> D -> S sharing only the last link, with link 2 (R -> C)
-    as the bottleneck (capacity 900 < demand 2000), so a loading shifts
-    the MNL assignment towards route 1 (links 1, 3, 5)."""
+    """Return the two-route toy network as a QDTA network.
+
+    The two parallel routes R -> {B, C} -> D -> S share only the last link.
+    Link 2 (R -> C) is the bottleneck (capacity 900 < demand 2000). Thus a
+    loading moves the MNL assignment to route 1 (links 1, 3, 5).
+    """
     links = pd.DataFrame([
         [1, R, B, 1000, 5.0, 5.0 / 50, 1],
         [2, R, C, 900, 5.0, 5.0 / 50, 1],    # bottleneck
